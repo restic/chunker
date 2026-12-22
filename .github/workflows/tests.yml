@@ -39,6 +39,7 @@ jobs:
 
     name: ${{ matrix.job_name }} Go ${{ matrix.go }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
 
     env:
       GOPROXY: https://proxy.golang.org
@@ -59,6 +60,7 @@ jobs:
   lint:
     name: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       # allow annotating code in the PR
