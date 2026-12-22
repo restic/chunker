@@ -150,7 +150,7 @@ func RandomPolynomial() (Pol, error) {
 // Polynomials", page 4. If no polynomial could be found in one
 // million tries, an error is returned.
 func DerivePolynomial(source io.Reader) (Pol, error) {
-	for i := 0; i < randPolMaxTries; i++ {
+	for range int(randPolMaxTries) {
 		var f Pol
 
 		// choose polynomial at (pseudo)random

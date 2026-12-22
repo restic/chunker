@@ -26,7 +26,7 @@ func ExampleChunker() {
 	// reuse this buffer
 	buf := make([]byte, 8*1024*1024)
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		chunk, err := chnkr.Next(buf)
 		if err == io.EOF {
 			break

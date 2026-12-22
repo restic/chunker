@@ -88,7 +88,7 @@ func (c *BaseChunker) reset() {
 	c.polShift = uint(c.pol.Deg() - 8)
 	c.fillTables()
 
-	for i := 0; i < windowSize; i++ {
+	for i := range windowSize {
 		c.window[i] = 0
 	}
 
@@ -130,11 +130,11 @@ func (c *BaseChunker) fillTables() {
 	//  = H(    0     || b_1 || ...     || b_w)
 	//
 	// Afterwards a new byte can be shifted in.
-	for b := 0; b < 256; b++ {
+	for b := range 256 {
 		var h Pol
 
 		h = appendByte(h, byte(b), c.pol)
-		for i := 0; i < windowSize-1; i++ {
+		for range windowSize - 1 {
 			h = appendByte(h, 0, c.pol)
 		}
 		c.tables.out[b] = h
@@ -142,7 +142,7 @@ func (c *BaseChunker) fillTables() {
 
 	// calculate table for reduction mod Polynomial
 	k := c.pol.Deg()
-	for b := 0; b < 256; b++ {
+	for b := range 256 {
 		// mod_table[b] = A | B, where A = (b(x) * x^k mod pol) and  B = b(x) * x^k
 		//
 		// The 8 bits above deg(Polynomial) determine what happens next and so
