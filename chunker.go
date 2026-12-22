@@ -54,7 +54,7 @@ type chunkerConfig struct {
 	splitmask         uint64
 }
 
-// Chunker splits content with Rabin Fingerprints.
+// BaseChunker splits content with Rabin Fingerprints.
 type BaseChunker struct {
 	chunkerConfig
 	chunkerState

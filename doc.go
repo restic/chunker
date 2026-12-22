@@ -6,7 +6,7 @@
 Package chunker implements Content Defined Chunking (CDC) based on a rolling
 Rabin Checksum.
 
-Choosing a Random Irreducible Polynomial
+# Choosing a Random Irreducible Polynomial
 
 The function RandomPolynomial() returns a new random polynomial of degree 53
 for use with the chunker. The degree 53 is chosen because it is the largest
@@ -25,7 +25,7 @@ polynomial at random is about 7.5% ( (2^53-2)/53 / 2^51), so the probability
 that no irreducible polynomial has been found after 100 tries is lower than
 0.04%.
 
-Verifying Irreducible Polynomials
+# Verifying Irreducible Polynomials
 
 During development the results have been verified using the computational
 discrete algebra system GAP, which can be obtained from the website at
@@ -59,7 +59,7 @@ the following script can be used:
 
 All irreducible polynomials from the list are written to the output.
 
-Background Literature
+# Background Literature
 
 An introduction to Rabin Fingerprints/Checksums can be found in the following articles:
 
@@ -77,6 +77,5 @@ http://www.math.clemson.edu/~sgao/papers/GP97a.pdf
 
 Andrew Kadatch, Bob Jenkins (2007): "Everything we know about CRC but afraid to forget"
 http://crcutil.googlecode.com/files/crc-doc.1.0.pdf
-
 */
 package chunker
