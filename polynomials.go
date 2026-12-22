@@ -74,7 +74,7 @@ func (x Pol) Expand() string {
 	var s strings.Builder
 	for i := x.Deg(); i > 1; i-- {
 		if x&(1<<uint(i)) > 0 {
-			s.WriteString(fmt.Sprintf("+x^%d", i))
+			fmt.Fprintf(&s, "+x^%d", i)
 		}
 	}
 
