@@ -13,7 +13,6 @@ permissions:
 
 env:
   latest_go: "1.27.x"
-  GO111MODULE: on
 
 jobs:
   test:
