@@ -27,12 +27,12 @@ type tables struct {
 
 // cache precomputed tables, these are read-only anyway
 var cache struct {
-	entries map[Pol]tables
+	entries map[Pol]*tables
 	sync.Mutex
 }
 
 func init() {
-	cache.entries = make(map[Pol]tables)
+	cache.entries = make(map[Pol]*tables)
 }
 
 type chunkerState struct {
@@ -47,11 +47,10 @@ type chunkerState struct {
 type chunkerConfig struct {
 	MinSize, MaxSize uint
 
-	pol               Pol
-	polShift          uint
-	tables            tables
-	tablesInitialized bool
-	splitmask         uint64
+	pol       Pol
+	polShift  uint
+	tables    *tables
+	splitmask uint64
 }
 
 // BaseChunker splits content with Rabin Fingerprints.
@@ -86,7 +85,10 @@ func (c *BaseChunker) Reset(pol Pol, opts ...baseOption) {
 
 func (c *BaseChunker) reset() {
 	c.polShift = uint(c.pol.Deg() - 8)
-	c.fillTables()
+	// `pol` only changes on creation, thus load the tables only once.
+	if c.tables == nil {
+		c.fillTables()
+	}
 
 	for i := range windowSize {
 		c.window[i] = 0
@@ -109,8 +111,6 @@ func (c *BaseChunker) fillTables() {
 		return
 	}
 
-	c.tablesInitialized = true
-
 	// test if the tables are cached for this polynomial
 	cache.Lock()
 	defer cache.Unlock()
@@ -118,6 +118,8 @@ func (c *BaseChunker) fillTables() {
 		c.tables = t
 		return
 	}
+
+	t := &tables{}
 
 	// calculate table for sliding out bytes. The byte to slide out is used as
 	// the index for the table, the value contains the following:
@@ -137,7 +139,7 @@ func (c *BaseChunker) fillTables() {
 		for range windowSize - 1 {
 			h = appendByte(h, 0, c.pol)
 		}
-		c.tables.out[b] = h
+		t.out[b] = h
 	}
 
 	// calculate table for reduction mod Polynomial
@@ -150,10 +152,11 @@ func (c *BaseChunker) fillTables() {
 		// two parts: Part A contains the result of the modulus operation, part
 		// B is used to cancel out the 8 top bits so that one XOR operation is
 		// enough to reduce modulo Polynomial
-		c.tables.mod[b] = Pol(uint64(b)<<uint(k)).Mod(c.pol) | (Pol(b) << uint(k))
+		t.mod[b] = Pol(uint64(b)<<uint(k)).Mod(c.pol) | (Pol(b) << uint(k))
 	}
 
-	cache.entries[c.pol] = c.tables
+	cache.entries[c.pol] = t
+	c.tables = t
 }
 
 // NextSplitPoint scans buf for a chunk boundary.
@@ -166,11 +169,10 @@ func (c *BaseChunker) NextSplitPoint(buf []byte) int {
 }
 
 func (c *BaseChunker) nextSplitPoint(buf []byte) (int, uint64) {
-	if !c.tablesInitialized {
+	tab := c.tables
+	if tab == nil {
 		panic("tables for polynomial computation not initialized")
 	}
-
-	tab := &c.tables
 	polShift := c.polShift
 	// go guarantees the expected behavior for bit shifts even for shift counts
 	// larger than the value width. Bounding the value of polShift allows the compiler
@@ -242,7 +244,7 @@ func (c *BaseChunker) slide(digest uint64, b byte) (newDigest uint64) {
 	digest ^= uint64(c.tables.out[out])
 	c.wpos = (c.wpos + 1) % windowSize
 
-	digest = updateDigest(digest, c.polShift, &c.tables, b)
+	digest = updateDigest(digest, c.polShift, c.tables, b)
 	return digest
 }
 
