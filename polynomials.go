@@ -8,6 +8,7 @@ import (
 	"io"
 	"math/bits"
 	"strconv"
+	"strings"
 )
 
 // Pol is a polynomial from F_2[X].
@@ -70,22 +71,22 @@ func (x Pol) Expand() string {
 		return "0"
 	}
 
-	s := ""
+	var s strings.Builder
 	for i := x.Deg(); i > 1; i-- {
 		if x&(1<<uint(i)) > 0 {
-			s += fmt.Sprintf("+x^%d", i)
+			fmt.Fprintf(&s, "+x^%d", i)
 		}
 	}
 
 	if x&2 > 0 {
-		s += "+x"
+		s.WriteString("+x")
 	}
 
 	if x&1 > 0 {
-		s += "+1"
+		s.WriteString("+1")
 	}
 
-	return s[1:]
+	return s.String()[1:]
 }
 
 // DivMod returns x / d = q, and remainder r,
@@ -149,7 +150,7 @@ func RandomPolynomial() (Pol, error) {
 // Polynomials", page 4. If no polynomial could be found in one
 // million tries, an error is returned.
 func DerivePolynomial(source io.Reader) (Pol, error) {
-	for i := 0; i < randPolMaxTries; i++ {
+	for range int(randPolMaxTries) {
 		var f Pol
 
 		// choose polynomial at (pseudo)random

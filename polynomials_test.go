@@ -161,7 +161,7 @@ func TestPolDeg(t *testing.T) {
 		t.Errorf("deg(1) is not 0: %v", x.Deg())
 	}
 
-	for i := 0; i < 64; i++ {
+	for i := range 64 {
 		x = 1 << uint(i)
 		if x.Deg() != i {
 			t.Errorf("deg(1<<%d) is not %d: %v", i, i, x.Deg())
