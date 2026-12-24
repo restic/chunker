@@ -186,7 +186,7 @@ func (x Pol) GCD(f Pol) Pol {
 func (x Pol) Irreducible() bool {
 	for i := 1; i <= x.Deg()/2; i++ {
 		// computes the polynomial (x^(2^p)-x) mod g
-		if x.GCD(Pol(4).PowMod(1<<uint(i), x).Add(2)) != 1 {
+		if x.GCD(Pol(2).PowMod(1<<uint(i), x).Add(2)) != 1 {
 			return false
 		}
 	}

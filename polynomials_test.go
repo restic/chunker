@@ -300,6 +300,10 @@ var polIrredTests = []struct {
 	{0x2026a59efb219b, false},
 	{0x39dfa4d13fb231, false},
 	{0x3143d0464b3299, false},
+	// Low-degree polynomials to test lower bound
+	{0x7, true},  // x^2 + x + 1
+	{0x6, false}, // x^2 + x = x(x+1)
+	{0x5, false}, // x^2 + 1 = (x+1)^2
 }
 
 func TestPolIrreducible(t *testing.T) {
