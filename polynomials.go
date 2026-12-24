@@ -200,6 +200,9 @@ func (x Pol) MulMod(f, g Pol) (r Pol) {
 		if f&1 != 0 {
 			r = r.Add(b).Mod(g)
 		}
+		if b&(1<<63) != 0 {
+			panic("multiplication would overflow uint64")
+		}
 		b = (b << 1).Mod(g) // f'(x) = f(x) * x
 	}
 	return

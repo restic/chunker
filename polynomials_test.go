@@ -439,6 +439,24 @@ func TestPolMulMod(t *testing.T) {
 	}
 }
 
+func TestPolMulModOverflow(t *testing.T) {
+	defer func() {
+		err := recover()
+		if e, ok := err.(string); ok && e == "multiplication would overflow uint64" {
+			return
+		}
+		t.Logf("invalid error raised: %v", err)
+		panic(err)
+	}()
+
+	// x has bit 63 set; doubling it overflows uint64.
+	// MulMod must panic instead of silently returning a wrong result.
+	x := Pol(1 << 63)
+	g := Pol(0x3DA3358B4DC173)
+	x.MulMod(2, g)
+	t.Fatal("overflow test did not panic")
+}
+
 func BenchmarkPolMulMod(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		for _, tt := range polMulModTests {
