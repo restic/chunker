@@ -26,6 +26,7 @@ func (x Pol) Mul(y Pol) (p Pol) {
 		return
 	}
 
+	// Fast path if y is a power of two (exactly one bit is set)
 	if y&(y-1) == 0 {
 		if x.Deg()+y.Deg() >= 64 {
 			panic("multiplication would overflow uint64")
@@ -204,7 +205,7 @@ func (x Pol) MulMod(f, g Pol) (r Pol) {
 	return
 }
 
-// PowMod computes x^n mod g. This is needed for the reducibility test.
+// PowMod computes x^n mod g via binary exponentiation. This is needed for the reducibility test.
 func (x Pol) PowMod(n uint, g Pol) (r Pol) {
 	var b Pol
 	for b, r = x, 1; n != 0; n >>= 1 {
